@@ -1,5 +1,6 @@
 import toml
 import copy
+import math
 import pytest
 import os
 import sys
@@ -290,3 +291,19 @@ def test_deepcopy_timezone():
     o2 = copy.deepcopy(o)
     assert o2["dob"] == o["dob"]
     assert o2["dob"] is not o["dob"]
+
+
+@pytest.mark.parametrize("literal", ["0e0", "0e00", "0E2", "0e-2", "+0e0",
+                                     "-0E+2", "0e1_0"])
+def test_zero_with_exponent(literal):
+    value = toml.loads("x = " + literal)["x"]
+    assert isinstance(value, float)
+    assert value == 0.0
+    assert math.copysign(1, value) == (-1 if literal.startswith("-") else 1)
+
+
+@pytest.mark.parametrize("literal", ["00e2", "+01E2", "-00e2", "0e_2",
+                                     "0E+_2", "0e", "0e-"])
+def test_invalid_zero_with_exponent(literal):
+    with pytest.raises(toml.TomlDecodeError):
+        toml.loads("x = " + literal)

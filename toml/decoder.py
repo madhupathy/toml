@@ -99,6 +99,8 @@ def _strictly_valid_num(n):
         return False
     if len(n) == 1:
         return True
+    if re.match(r'^[+-]?0[eE][+-]?[0-9](?:_?[0-9])*$', n):
+        return True
     if n[0] == '0' and n[1] not in ['.', 'o', 'b', 'x']:
         return False
     if n[0] == '+' or n[0] == '-':
@@ -917,7 +919,7 @@ class TomlDecoder(object):
             if itype == "int":
                 v = int(v, 0)
             if neg:
-                return (0 - v, itype)
+                return (-v, itype)
             return (v, itype)
 
     def bounded_string(self, s):
